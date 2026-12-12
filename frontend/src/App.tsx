@@ -1,42 +1,37 @@
-import { useEffect, useState } from 'react'
-import { Alert, Container, Spinner } from 'react-bootstrap'
-import { checkHealth, type HealthResult } from './api/health'
+import { Container } from 'react-bootstrap'
+import { Route, Routes } from 'react-router'
+import AppNavbar from './components/AppNavbar'
+import AccountPage from './pages/AccountPage'
+import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
+import NotFoundPage from './pages/NotFoundPage'
+import PeoplePage from './pages/PeoplePage'
+import PersonDetailPage from './pages/PersonDetailPage'
+import RegisterPage from './pages/RegisterPage'
+import TitleDetailPage from './pages/TitleDetailPage'
+import TitlesPage from './pages/TitlesPage'
+import WordsPage from './pages/WordsPage'
 
 function App() {
-  const [result, setResult] = useState<HealthResult | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    checkHealth()
-      .then(setResult)
-      .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : String(err))
-      })
-  }, [])
-
   return (
-    <Container className="py-5">
-      <h1>Backend connection test</h1>
+    <>
+      <AppNavbar />
 
-      {!result && !error && (
-        <p>
-          <Spinner animation="border" size="sm" /> Contacting the backend...
-        </p>
-      )}
-
-      {error && (
-        <Alert variant="danger">
-          Could not reach the backend: {error}
-        </Alert>
-      )}
-
-      {result && (
-        <Alert variant={result.status === 200 ? 'success' : 'warning'}>
-          Backend answered with status {result.status}
-          <pre className="mb-0 mt-2">{JSON.stringify(result.body, null, 2)}</pre>
-        </Alert>
-      )}
-    </Container>
+      <Container>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/titles" element={<TitlesPage />} />
+          <Route path="/titles/:titleId" element={<TitleDetailPage />} />
+          <Route path="/people" element={<PeoplePage />} />
+          <Route path="/people/:personId" element={<PersonDetailPage />} />
+          <Route path="/words" element={<WordsPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/account" element={<AccountPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Container>
+    </>
   )
 }
 
