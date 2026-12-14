@@ -2,6 +2,7 @@ import { Container } from 'react-bootstrap'
 import { Route, Routes } from 'react-router'
 import AppNavbar from './components/AppNavbar'
 import AccountPage from './pages/AccountPage'
+import GenresPage from './pages/GenresPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -11,19 +12,20 @@ import RegisterPage from './pages/RegisterPage'
 import TitleDetailPage from './pages/TitleDetailPage'
 import TitlesPage from './pages/TitlesPage'
 import WordsPage from './pages/WordsPage'
+import { AuthProvider } from './context/AuthContext'
 
 function App() {
   return (
-    <>
+    <AuthProvider>
       <AppNavbar />
-
-      <Container>
+      <Container as="main" className="app-main">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/titles" element={<TitlesPage />} />
           <Route path="/titles/:titleId" element={<TitleDetailPage />} />
           <Route path="/people" element={<PeoplePage />} />
           <Route path="/people/:personId" element={<PersonDetailPage />} />
+          <Route path="/genres" element={<GenresPage />} />
           <Route path="/words" element={<WordsPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
@@ -31,7 +33,7 @@ function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Container>
-    </>
+    </AuthProvider>
   )
 }
 

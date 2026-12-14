@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Button, Container, Form, Nav, Navbar } from 'react-bootstrap'
 import { Link, NavLink, useNavigate } from 'react-router'
+import { useAuth } from '../context/useAuth'
 
 function AppNavbar() {
   const [searchText, setSearchText] = useState('')
   const navigate = useNavigate()
+  const { user, signOut } = useAuth()
 
   function handleSearch() {
     const text = searchText.trim()
@@ -13,9 +15,10 @@ function AppNavbar() {
   }
 
   return (
-    <Navbar expand="lg" bg="dark" data-bs-theme="dark" className="mb-4">
+    <Navbar expand="lg" className="app-navbar" data-bs-theme="dark">
       <Container>
         <Link to="/" className="navbar-brand">
+          <span className="brand-mark" aria-hidden="true">M</span>
           Movie Explorer
         </Link>
 
@@ -25,6 +28,7 @@ function AppNavbar() {
           <Nav className="me-auto">
             <NavLink to="/titles" className="nav-link">Titles</NavLink>
             <NavLink to="/people" className="nav-link">People</NavLink>
+            <NavLink to="/genres" className="nav-link">Genres</NavLink>
             <NavLink to="/words" className="nav-link">Words</NavLink>
           </Nav>
 
@@ -50,14 +54,25 @@ function AppNavbar() {
             </Button>
           </Form>
 
-          <div className="d-flex gap-2">
-            <Link to="/login" className="btn btn-outline-light">
-              Log in
-            </Link>
-            <Link to="/register" className="btn btn-primary">
-              Register
-            </Link>
-          </div>
+          {user ? (
+            <div className="d-flex align-items-center gap-2">
+              <Link to="/account" className="nav-link account-nav-link">
+                {user.username}
+              </Link>
+              <Button variant="outline-light" size="sm" onClick={signOut}>
+                Log out
+              </Button>
+            </div>
+          ) : (
+            <div className="d-flex gap-2">
+              <Link to="/login" className="btn btn-outline-light">
+                Log in
+              </Link>
+              <Link to="/register" className="btn btn-primary">
+                Register
+              </Link>
+            </div>
+          )}
         </Navbar.Collapse>
       </Container>
     </Navbar>

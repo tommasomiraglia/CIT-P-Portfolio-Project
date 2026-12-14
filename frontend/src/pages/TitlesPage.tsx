@@ -9,20 +9,29 @@ import Pagination from '../components/Pagination'
 import type { TitleSummary } from '../domain/title'
 import { usePagedResource } from '../hooks/usePagedResource'
 import { parsePage } from '../services/paging'
-import { searchTitles } from '../services/titleService'
+import { searchTitles, searchTitlesByWords } from '../services/titleService'
 
 function TitlesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const search = (searchParams.get('search') ?? '').trim()
+  const words = (searchParams.get('words') ?? '').trim()
+  const matchParam = searchParams.get('match')
+  const match =
+    matchParam === 'exact' || matchParam === 'any' || matchParam === 'ranked'
+      ? matchParam
+      : 'ranked'
   const page = parsePage(searchParams.get('page'))
 
   const load = useMemo(
-    () =>
-      search === ''
-        ? null
-        : (signal: AbortSignal) => searchTitles(search, page, signal),
-    [search, page],
+    () => {
+      if (search !== '') return (signal: AbortSignal) => searchTitles(search, page, signal)
+      if (words !== '') {
+        return (signal: AbortSignal) => searchTitlesByWords(words, match, page, signal)
+      }
+      return null
+    },
+    [match, page, search, words],
   )
   const { data, loading, error } = usePagedResource<TitleSummary>(load)
 
@@ -36,10 +45,14 @@ function TitlesPage() {
   return (
     <>
       <h1 className="mb-4">
-        {search === '' ? 'Titles' : `Titles matching "${search}"`}
+        {search !== ''
+          ? `Titles matching "${search}"`
+          : words !== ''
+            ? `Titles containing "${words}"`
+            : 'Titles'}
       </h1>
 
-      {search === '' && (
+      {search === '' && words === '' && (
         <EmptyState message="Type something in the search box to find titles." />
       )}
 
@@ -48,7 +61,7 @@ function TitlesPage() {
       {error && <ErrorAlert message={error} />}
 
       {data && data.items.length === 0 && (
-        <EmptyState message={`No titles found for "${search}".`}>
+        <EmptyState message={`No titles found for "${search || words}".`}>
           <p>Try another word.</p>
         </EmptyState>
       )}

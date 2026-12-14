@@ -1,13 +1,14 @@
-import type { ResourceRef } from './page'
-
-// One element of a people list, for example GET /api/people?name=spielberg
 export type PersonSummary = {
   url: string
   id: string
   name: string
 }
 
-// GET /api/people/:id  (field names to be checked against the real JSON)
+export type KnownForTitle = {
+  url: string
+  title: string
+}
+
 export type Person = {
   url: string
   id: string
@@ -16,14 +17,17 @@ export type Person = {
   deathYear: number | null
   rating: number | null
   professions: string[]
-  knownFor: ResourceRef[]
+  knownFor: KnownForTitle[]
   coPlayersUrl: string
+  wordsUrl: string
 }
 
-// One element of GET /api/people/:id/co-players
-export type CoPlayer = {
-  url: string
-  id: string
-  name: string
+export type CoPlayer = PersonSummary & {
   sharedTitles: number
+}
+
+export type PersonWord = {
+  url: string
+  word: string
+  frequency: number
 }
