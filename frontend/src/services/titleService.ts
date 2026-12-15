@@ -1,6 +1,7 @@
 import { apiGet, buildQuery } from '../api/client'
 import type { Page } from '../domain/page'
-import type { Title, TitleSummary } from '../domain/title'
+import type { Title, TitleSummary, SimilarTitle } from '../domain/title'
+import type { PopularActor } from '../domain/person'
 
 export function searchTitles(
   search: string,
@@ -44,4 +45,12 @@ export function searchRelatedWords(
 
 export function getTitle(titleId: string, signal?: AbortSignal): Promise<Title> {
   return apiGet<Title>(`/api/titles/${encodeURIComponent(titleId)}`, signal)
+}
+
+export function getSimilarTitles(titleId: string, page: number, signal?: AbortSignal): Promise<Page<SimilarTitle>> {
+  return apiGet<Page<SimilarTitle>>(`/api/titles/${encodeURIComponent(titleId)}/similar${buildQuery({ page })}`, signal)
+}
+
+export function getPopularActors(titleId: string, page: number, signal?: AbortSignal): Promise<Page<PopularActor>> {
+  return apiGet<Page<PopularActor>>(`/api/titles/${encodeURIComponent(titleId)}/actors${buildQuery({ page })}`, signal)
 }

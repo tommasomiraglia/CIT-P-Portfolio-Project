@@ -5,6 +5,11 @@ export type TitleSummary = {
   title: string
 }
 
+//GET /api/titles/:id/similar
+export type SimilarTitle = TitleSummary & { 
+  sharedGenres: number
+}
+
 export type TitleRating = {
   average: number
   votes: number

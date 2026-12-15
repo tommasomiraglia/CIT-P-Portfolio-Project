@@ -1,11 +1,14 @@
 import { useMemo } from 'react'
-import { Badge, Col, Image, Row } from 'react-bootstrap'
-import { useParams } from 'react-router'
+import { Badge, Col, Image, Row, ListGroup } from 'react-bootstrap'
+import { useParams, Link } from 'react-router'
 import ErrorAlert from '../components/ErrorAlert'
 import LoadingSpinner from '../components/LoadingSpinner'
 import type { Title } from '../domain/title'
 import { useResource } from '../hooks/useResource'
-import { getTitle } from '../services/titleService'
+import { getTitle, getPopularActors } from '../services/titleService'
+import EmptyState from '../components/EmptyState'
+import type { PopularActor } from '../domain/person'
+import { usePagedResource } from '../hooks/usePagedResource'
 
 
 type TitleDetailsProps = {
@@ -13,7 +16,7 @@ type TitleDetailsProps = {
 }
 
 function TitleDetails({ title }: TitleDetailsProps) {
-  // 1. Годы
+
   let yearsText: string | null = null
   if (title.startYear !== null) {
     yearsText =
@@ -22,11 +25,10 @@ function TitleDetails({ title }: TitleDetailsProps) {
         : String(title.startYear)
   }
 
-  // 2. Длительность
+
   const runtimeText =
     title.runtimeMinutes !== null ? `${title.runtimeMinutes} min` : null
 
-  // 3. Мета-строка
   const meta = [title.type, yearsText, runtimeText].filter(Boolean).join(' · ')
 
   return (
@@ -60,6 +62,35 @@ function TitleDetails({ title }: TitleDetailsProps) {
   )
 }
 
+type TitleListProps = {
+  titleId: string
+}
+
+function PopularActorsList({ titleId }: TitleListProps) {
+  const load = useMemo(
+    () => (signal: AbortSignal) => getPopularActors(titleId, 1, signal),
+    [titleId],
+  )
+  const { data, loading, error } = usePagedResource<PopularActor>(load)
+
+  if (loading) return <LoadingSpinner label="Loading actors..." />
+  if (error) return <ErrorAlert message={error} />
+  if (data === null || data.items.length === 0) {
+    return <EmptyState message="No actors found for this title." />
+  }
+
+  return (
+    <ListGroup>
+      {data.items.map((actor) => (
+        <ListGroup.Item key={actor.id}>
+          <Link to={`/people/${actor.id}`}>{actor.name}</Link>
+          <div className="small text-secondary">Rating {actor.rating}</div>
+        </ListGroup.Item>
+      ))}
+    </ListGroup>
+  )
+}
+
 function TitleDetailPage() {
   const { titleId } = useParams()
   const load = useMemo(
@@ -73,6 +104,12 @@ function TitleDetailPage() {
       {loading && <LoadingSpinner label="Loading title..." />}
       {error && <ErrorAlert message={error} />}
       {data && <TitleDetails title={data} />}
+      {data && (
+        <section className="mt-5">
+          <h2 className="h4 mb-3">Most popular actors</h2>
+          <PopularActorsList titleId={data.id} />
+        </section>
+      )}
     </>
   )
 }

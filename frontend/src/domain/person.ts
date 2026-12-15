@@ -31,3 +31,9 @@ export type PersonWord = {
   word: string
   frequency: number
 }
+
+//GET /api/titles/:id/actors
+export type PopularActor = PersonSummary & {
+  rating: number
+  votes: number
+}
