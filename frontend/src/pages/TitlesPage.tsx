@@ -7,7 +7,7 @@ import EmptyState from '../components/EmptyState'
 import ErrorAlert from '../components/ErrorAlert'
 import LoadingSpinner from '../components/LoadingSpinner'
 import Pagination from '../components/Pagination'
-import type { TitleSummary, TitleFieldSearch } from '../domain/title'
+import type { TitleSummary, TitleFieldSearch, WordMatch } from '../domain/title'
 import { usePagedResource } from '../hooks/usePagedResource'
 import { parsePage } from '../services/paging'
 import { searchTitles, searchTitlesByWords, searchTitlesByFields } from '../services/titleService'
@@ -38,7 +38,7 @@ function SimpleSearchForm({ initialSearch, onSearch }: SimpleSearchFormProps) {
         <Form.Control
           id="title-search"
           placeholder="A word from the title or plot"
-          aria-label="A word from the title or plot"
+          aria-label="Words to search"
           value={searchText}
           onChange={(event) => setSearchText(event.target.value)}
         />
@@ -107,6 +107,52 @@ function AdvancedSearchForm({ initialFields, onSearch }: AdvancedSearchFormProps
   )
 }
 
+type KeywordSearchFormProps = {
+  initialWords: string
+  initialMatch: WordMatch
+  onSearch: (words: string, match: WordMatch) => void
+}
+
+function KeywordSearchForm({ initialWords, initialMatch, onSearch }: KeywordSearchFormProps) {
+  const [wordsText, setWordsText] = useState(initialWords)
+  const [match, setMatch] = useState<WordMatch>(initialMatch)
+
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const query = wordsText.split(',').map((word) => word.trim()).filter(Boolean).join(',')
+    if (query === '') return
+    onSearch(query, match)
+  }
+
+  return (
+    <Form className="mb-4" onSubmit={submitSearch}>
+      <InputGroup>
+        <Form.Control
+          id="keyword-search"
+          placeholder="Try: pirate, hero"
+          aria-label="Words to search for"
+          value={wordsText}
+          onChange={(event) => setWordsText(event.target.value)}
+        />
+        <Form.Select
+          aria-label="How to match the words"
+          value={match}
+          onChange={(event) => setMatch(event.target.value as WordMatch)}
+          style={{ maxWidth: '12rem' }}
+        >
+          <option value="ranked">Best match first</option>
+          <option value="exact">All words</option>
+          <option value="any">Any word</option>
+        </Form.Select>
+
+        <Button type="submit">Search</Button>
+      </InputGroup>
+      <Form.Text>Separate multiple words with commas.</Form.Text>
+    </Form>
+  )
+}
+
+
 function TitlesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -116,8 +162,10 @@ function TitlesPage() {
   const characters = (searchParams.get('characters') ?? '').trim()
   const names = (searchParams.get('names') ?? '').trim()
   const hasFields = title !== '' || plot !== '' || characters !== '' || names !== ''
-  const [tab, setTab] = useState<'simple' | 'advanced'>(hasFields ? 'advanced' : 'simple')
   const words = (searchParams.get('words') ?? '').trim()
+  const [tab, setTab] = useState<'simple' | 'advanced' | 'keywords'>(
+    words !== '' ? 'keywords' : hasFields ? 'advanced' : 'simple',
+  )
   const matchParam = searchParams.get('match')
   const match =
     matchParam === 'exact' || matchParam === 'any' || matchParam === 'ranked'
@@ -156,6 +204,10 @@ function TitlesPage() {
     setSearchParams({ search: text })
   }
 
+  function submitWords(words: string, match: WordMatch) {
+    setSearchParams({ words, match })
+  }
+
   return (
     <>
       <h1 className="mb-4">
@@ -181,20 +233,35 @@ function TitlesPage() {
         >
           Advanced
         </Button>
+        <Button
+          variant={tab === 'keywords' ? 'dark' : 'outline-dark'}
+          onClick={() => setTab('keywords')}
+        >
+          Keywords
+        </Button>
       </div>
 
-      {tab === 'simple' ? (
+      {tab === 'simple' && (
         <SimpleSearchForm key={search} initialSearch={search} onSearch={submitSearch} />
-      ) : (
+      )}
+      {tab === 'advanced' && (
         <AdvancedSearchForm
           key={`${title}|${plot}|${characters}|${names}`}
           initialFields={{ title, plot, characters, names }}
           onSearch={submitFields}
         />
       )}
+      {tab === 'keywords' && (
+        <KeywordSearchForm
+          key={`${words}|${match}`}
+          initialWords={words}
+          initialMatch={match}
+          onSearch={submitWords}
+        />
+      )}
 
       {search === '' && words === '' && !hasFields && (
-        <EmptyState message="Type something in the search box to find titles." />
+        <EmptyState message="Choose a search type and type something to find titles." />
       )}
 
       {loading && <LoadingSpinner label="Searching titles..." />}
@@ -228,5 +295,7 @@ function TitlesPage() {
     </>
   )
 }
+
+
 
 export default TitlesPage

@@ -38,3 +38,6 @@ export type Title = {
   genres: string[]
   rating: TitleRating | null
 }
+
+//GET /api/titles?words=.... combines the words
+export type WordMatch = 'exact' | 'any' | 'ranked'
