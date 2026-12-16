@@ -10,6 +10,14 @@ export type SimilarTitle = TitleSummary & {
   sharedGenres: number
 }
 
+//GET /api/titles?title=&plot=&characters=&names=
+export type TitleFieldSearch = {
+  title: string
+  plot: string
+  characters: string
+  names: string
+}
+
 export type TitleRating = {
   average: number
   votes: number

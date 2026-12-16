@@ -1,6 +1,6 @@
 import { apiGet, buildQuery } from '../api/client'
 import type { Page } from '../domain/page'
-import type { Title, TitleSummary, SimilarTitle } from '../domain/title'
+import type { Title, TitleSummary, SimilarTitle, TitleFieldSearch } from '../domain/title'
 import type { PopularActor } from '../domain/person'
 
 export function searchTitles(
@@ -24,6 +24,14 @@ export function searchTitlesByWords(
     `/api/titles${buildQuery({ words, match, page })}`,
     signal,
   )
+}
+
+export function searchTitlesByFields(
+  fields: TitleFieldSearch,
+  page: number,
+  signal?: AbortSignal,
+): Promise<Page<TitleSummary>> {
+  return apiGet<Page<TitleSummary>>(`/api/titles${buildQuery({ ...fields, page })}`, signal)
 }
 
 export type RelatedWord = {
