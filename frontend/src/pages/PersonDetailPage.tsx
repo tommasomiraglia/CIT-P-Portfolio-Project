@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Alert, Badge, Card, Col, Row } from 'react-bootstrap'
 import { Link, useParams } from 'react-router'
+import BookmarkButton from '../components/BookmarkButton'
 import ErrorAlert from '../components/ErrorAlert'
 import LoadingSpinner from '../components/LoadingSpinner'
 import Pagination from '../components/Pagination'
@@ -92,6 +93,9 @@ function PersonContent({ person }: { person: Person }) {
                   Average title rating: <strong>{person.rating.toFixed(1)}</strong>
                 </p>
               )}
+              <div className="mt-3">
+                <BookmarkButton kind="people" id={person.id} />
+              </div>
             </Card.Body>
           </Col>
         </Row>
