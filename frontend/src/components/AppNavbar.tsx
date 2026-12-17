@@ -18,8 +18,12 @@ function AppNavbar() {
     <Navbar expand="lg" className="app-navbar" data-bs-theme="dark">
       <Container>
         <Link to="/" className="navbar-brand">
-          <span className="brand-mark" aria-hidden="true">M</span>
-          Movie Explorer
+          <img
+            src="/favicon.jpg"
+            alt=""
+            className="brand-mark"
+            aria-hidden="true"
+          />Movie Explorer
         </Link>
 
         <Navbar.Toggle aria-controls="main-navbar" />
