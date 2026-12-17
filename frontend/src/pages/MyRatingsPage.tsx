@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
-import { Badge, ListGroup } from 'react-bootstrap'
+import { Badge, Card, ListGroup } from 'react-bootstrap'
 import { Link, useSearchParams } from 'react-router'
 import EmptyState from '../components/EmptyState'
 import ErrorAlert from '../components/ErrorAlert'
 import LoadingSpinner from '../components/LoadingSpinner'
 import Pagination from '../components/Pagination'
-import { useAuth } from '../context/useAuth'
+import { useRequiredUser } from '../context/useAuth'
 import type { Rating } from '../domain/rating'
 import { usePagedResource } from '../hooks/usePagedResource'
 import { parsePage } from '../services/paging'
@@ -47,7 +47,7 @@ function RatingList({ userId }: RatingListProps) {
 
   return (
     <>
-      <ListGroup>
+      <ListGroup variant="flush" className="account-list">
         {data.items.map((rating) => (
           <ListGroup.Item
             key={rating.url}
@@ -74,21 +74,17 @@ function RatingList({ userId }: RatingListProps) {
   )
 }
 
+// /account/ratings, a section of the account area
 function MyRatingsPage() {
-  const { user } = useAuth()
+  const user = useRequiredUser()
 
   return (
-    <section className="page-section">
-      <Link to="/account">← My account</Link>
-      <h1 className="mt-2 mb-4">My ratings</h1>
-      {user === null ? (
-        <p>
-          <Link to="/login">Log in</Link> to see your ratings.
-        </p>
-      ) : (
+    <Card className="account-panel">
+      <Card.Body>
+        <h2 className="account-panel-title">My ratings</h2>
         <RatingList userId={user.id} />
-      )}
-    </section>
+      </Card.Body>
+    </Card>
   )
 }
 

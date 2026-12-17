@@ -1,17 +1,27 @@
-import { useState } from 'react'
-import { Button, Container, Form, Nav, Navbar } from 'react-bootstrap'
-import { Link, NavLink, useNavigate } from 'react-router'
+import { startTransition, useState } from 'react'
+import { Button, Container, Form, Nav, Navbar, NavDropdown } from 'react-bootstrap'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/useAuth'
+import { ACCOUNT_SECTIONS } from './accountSections'
 
 function AppNavbar() {
   const [searchText, setSearchText] = useState('')
   const navigate = useNavigate()
+  const location = useLocation()
   const { user, signOut } = useAuth()
 
   function handleSearch() {
     const text = searchText.trim()
     if (text === '') return
     navigate(`/titles?search=${encodeURIComponent(text)}`)
+  }
+
+  // Go home and sign out in the same render. Signing out first would re-render the open
+  // account page without a user, and ProtectedRoute would send it to the login page.
+  // The router updates the location inside a transition, so the sign-out goes in one too
+  function handleLogout() {
+    navigate('/')
+    startTransition(() => signOut())
   }
 
   return (
@@ -59,20 +69,42 @@ function AppNavbar() {
           </Form>
 
           {user ? (
-            <div className="d-flex align-items-center gap-2">
-              <Link to="/account" className="nav-link account-nav-link">
-                {user.username}
-              </Link>
-              <Button variant="outline-light" size="sm" onClick={signOut}>
-                Log out
-              </Button>
-            </div>
+            // Figma: one "username ▾" button that opens the account sections
+            <Nav>
+              <NavDropdown
+                title={user.username}
+                id="account-menu"
+                align="end"
+                className="account-menu"
+              >
+                {ACCOUNT_SECTIONS.map((section) => (
+                  <NavDropdown.Item
+                    key={section.to}
+                    as={Link}
+                    to={section.to}
+                    active={location.pathname === section.to}
+                  >
+                    {section.label}
+                  </NavDropdown.Item>
+                ))}
+                <NavDropdown.Divider />
+                <NavDropdown.Item as="button" onClick={handleLogout}>
+                  Log out
+                </NavDropdown.Item>
+              </NavDropdown>
+            </Nav>
           ) : (
-            <div className="d-flex gap-2">
-              <Link to="/login" className="btn btn-outline-light">
+            // Figma: "Log in" as a plain link, "Register" as an outlined button.
+            // Both carry the current page, so the user comes back here afterwards
+            <div className="d-flex align-items-center gap-2">
+              <Link to="/login" state={{ from: location }} className="nav-link">
                 Log in
               </Link>
-              <Link to="/register" className="btn btn-primary">
+              <Link
+                to="/register"
+                state={{ from: location }}
+                className="btn btn-outline-light"
+              >
                 Register
               </Link>
             </div>

@@ -1,20 +1,25 @@
 import { Container } from 'react-bootstrap'
 import { Route, Routes } from 'react-router'
+import AccountLayout from './components/AccountLayout'
 import AppNavbar from './components/AppNavbar'
-import AccountPage from './pages/AccountPage'
+import ProtectedRoute from './components/ProtectedRoute'
+import { AuthProvider } from './context/AuthContext'
 import AccountEditPage from './pages/AccountEditPage'
+import AccountPage from './pages/AccountPage'
+import FavouriteGenresPage from './pages/FavouriteGenresPage'
 import GenresPage from './pages/GenresPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
+import MyBookmarksPage from './pages/MyBookmarksPage'
+import MyRatingsPage from './pages/MyRatingsPage'
 import NotFoundPage from './pages/NotFoundPage'
 import PeoplePage from './pages/PeoplePage'
 import PersonDetailPage from './pages/PersonDetailPage'
 import RegisterPage from './pages/RegisterPage'
+import SearchHistoryPage from './pages/SearchHistoryPage'
 import TitleDetailPage from './pages/TitleDetailPage'
 import TitlesPage from './pages/TitlesPage'
 import WordsPage from './pages/WordsPage'
-import { AuthProvider } from './context/AuthContext'
-import MyRatingsPage from './pages/MyRatingsPage'
 
 function App() {
   return (
@@ -31,9 +36,19 @@ function App() {
           <Route path="/words" element={<WordsPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/account" element={<AccountPage />} />
-          <Route path="/account/edit" element={<AccountEditPage />} />
-          <Route path="/account/ratings" element={<MyRatingsPage />} />
+
+          {/* Logged in only. Each section is its own page with the account sidebar */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/account" element={<AccountLayout />}>
+              <Route index element={<AccountPage />} />
+              <Route path="edit" element={<AccountEditPage />} />
+              <Route path="ratings" element={<MyRatingsPage />} />
+              <Route path="bookmarks" element={<MyBookmarksPage />} />
+              <Route path="history" element={<SearchHistoryPage />} />
+              <Route path="genres" element={<FavouriteGenresPage />} />
+            </Route>
+          </Route>
+
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Container>

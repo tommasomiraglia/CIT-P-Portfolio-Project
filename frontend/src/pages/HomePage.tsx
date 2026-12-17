@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Button, Form, InputGroup } from 'react-bootstrap'
 import { Link, useNavigate } from 'react-router'
+import { useAuth } from '../context/useAuth'
 
 function HomePage() {
   const [searchText, setSearchText] = useState('')
   const navigate = useNavigate()
+  const { user } = useAuth()
 
   function handleSubmit() {
     const text = searchText.trim()
@@ -53,6 +55,14 @@ function HomePage() {
           </div>
         </div>
       </section>
+
+      {user && (
+        <section className="home-shortcuts" aria-label="Your shortcuts">
+          <Link className="home-shortcut" to="/account/ratings">My ratings</Link>
+          <Link className="home-shortcut" to="/account/bookmarks">My bookmarks</Link>
+          <Link className="home-shortcut" to="/account/history">Search history</Link>
+        </section>
+      )}
 
       <section className="home-discover" aria-labelledby="discover-heading">
         <div>
