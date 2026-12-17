@@ -2,6 +2,7 @@ import { Container } from 'react-bootstrap'
 import { Route, Routes } from 'react-router'
 import AppNavbar from './components/AppNavbar'
 import AccountPage from './pages/AccountPage'
+import AccountEditPage from './pages/AccountEditPage'
 import GenresPage from './pages/GenresPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
@@ -31,6 +32,7 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/account" element={<AccountPage />} />
+          <Route path="/account/edit" element={<AccountEditPage />} />
           <Route path="/account/ratings" element={<MyRatingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
