@@ -4,6 +4,7 @@ import type { AuthUser } from '../domain/user'
 export type AuthContextValue = {
   user: AuthUser | null
   signIn: (token: string, user: AuthUser) => void
+  updateAuthUser: (user: AuthUser) => void
   signOut: () => void
 }
 

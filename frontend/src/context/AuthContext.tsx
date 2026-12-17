@@ -27,13 +27,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setUser(authUser)
   }
 
+  function updateAuthUser(authUser: AuthUser) {
+    setCurrentUser(authUser)
+    setUser(authUser)
+  }
+
   function signOut() {
     clearToken()
     setUser(null)
   }
 
   return (
-    <AuthContext.Provider value={{ user, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, signIn, updateAuthUser, signOut }}>
       {children}
     </AuthContext.Provider>
   )
