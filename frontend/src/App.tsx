@@ -13,6 +13,7 @@ import TitleDetailPage from './pages/TitleDetailPage'
 import TitlesPage from './pages/TitlesPage'
 import WordsPage from './pages/WordsPage'
 import { AuthProvider } from './context/AuthContext'
+import MyRatingsPage from './pages/MyRatingsPage'
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/account" element={<AccountPage />} />
+          <Route path="/account/ratings" element={<MyRatingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Container>

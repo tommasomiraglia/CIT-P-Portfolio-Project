@@ -28,6 +28,7 @@ function AccountPage() {
           <p className="text-secondary small">Account #{user.id}</p>
           <p>Choose the genres you love and we will keep them saved here.</p>
           <Link className="btn btn-primary" to="/genres">Manage favourite genres</Link>
+          <Link className="btn btn-outline-primary ms-2" to="/account/ratings">My ratings</Link>
         </Card.Body>
       </Card>
     </section>

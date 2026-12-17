@@ -1,5 +1,6 @@
+import type { FormEvent } from 'react'
 import { useMemo, useState } from 'react'
-import { Badge, Col, Image, Row, ListGroup, Button } from 'react-bootstrap'
+import { Badge, Button, Col, Form, Image, ListGroup, Row } from 'react-bootstrap'
 import { useParams, Link } from 'react-router'
 import ErrorAlert from '../components/ErrorAlert'
 import LoadingSpinner from '../components/LoadingSpinner'
@@ -10,7 +11,9 @@ import EmptyState from '../components/EmptyState'
 import type { PopularActor } from '../domain/person'
 import { usePagedResource } from '../hooks/usePagedResource'
 import Pagination from '../components/Pagination'
-
+import type { Rating } from '../domain/rating'
+import { useAuth } from '../context/useAuth'
+import { deleteRating, getMyRating, saveRating } from '../services/ratingService'
 type TitleDetailsProps = {
   title: Title
 }
@@ -61,6 +64,8 @@ function TitleDetails({ title }: TitleDetailsProps) {
     </Row>
   )
 }
+
+
 
 type TitleListProps = {
   titleId: string
@@ -163,6 +168,143 @@ function TitleTabs({ titleId }: TitleListProps) {
   )
 }
 
+type RatingBoxProps = {
+  titleId: string
+}
+
+function RatingBox({ titleId }: RatingBoxProps) {
+  const { user } = useAuth()
+
+  return (
+    <section
+      className="mt-4 p-3 border border-primary rounded"
+      style={{ borderStyle: 'dashed' }}
+    >
+      <h2 className="h6 text-primary">Your rating</h2>
+      {user === null ? (
+        <p className="mb-0">
+          <Link to="/login">Log in</Link> to rate this title.
+        </p>
+      ) : (
+        <MyRating userId={user.id} titleId={titleId} />
+      )}
+    </section>
+  )
+}
+
+type RatingFormProps = {
+  userId: number
+  titleId: string
+  initial: Rating | null
+}
+
+function RatingForm({ userId, titleId, initial }: RatingFormProps) {
+  const [current, setCurrent] = useState(initial)
+  const [value, setValue] = useState<number | null>(initial?.rating ?? null)
+  const [comment, setComment] = useState(initial?.comment ?? '')
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+
+  async function submitRating(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (value === null) return
+    setSaving(true)
+    setSaveError(null)
+    try {
+      const saved = await saveRating(userId, titleId, { rating: value, comment })
+      setCurrent(saved)
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+    async function removeRating() {
+    setSaving(true)
+    setSaveError(null)
+    try {
+      await deleteRating(userId, titleId)
+      setCurrent(null)
+      setValue(null)
+      setComment('')
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Form onSubmit={submitRating}>
+      {current ? (
+        <p>You rated it <strong>{current.rating}</strong> / 10</p>
+      ) : (
+        <p className="text-secondary">You have not rated this title yet.</p>
+      )}
+
+      <div className="d-flex flex-wrap gap-2 mb-3">
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+          <Button
+            key={n}
+            type="button"
+            variant={value === n ? 'dark' : 'outline-dark'}
+            onClick={() => setValue(n)}
+          >
+            {n}
+          </Button>
+        ))}
+              {current && (
+        <Button
+          type="button"
+          variant="outline-danger"
+          className="ms-2"
+          disabled={saving}
+          onClick={removeRating}
+        >
+          Remove rating
+        </Button>
+      )}
+      </div>
+
+      <Form.Control
+        as="textarea"
+        rows={2}
+        className="mb-3"
+        placeholder="Comment (optional)"
+        aria-label="Comment"
+        value={comment}
+        onChange={(event) => setComment(event.target.value)}
+      />
+
+      {saveError && <ErrorAlert message={saveError} />}
+
+      <Button type="submit" variant="dark" disabled={value === null || saving}>
+        {saving ? 'Saving...' : 'Save rating'}
+      </Button>
+    </Form>
+  )
+}
+
+
+
+type MyRatingProps = {
+  userId: number
+  titleId: string
+}
+
+function MyRating({ userId, titleId }: MyRatingProps) {
+  const load = useMemo(
+    () => (signal: AbortSignal) => getMyRating(userId, titleId, signal),
+    [userId, titleId],
+  )
+  const { data, loading, error } = useResource<Rating | null>(load)
+
+  if (loading) return <LoadingSpinner label="Loading your rating..." />
+  if (error) return <ErrorAlert message={error} />
+  return <RatingForm userId={userId} titleId={titleId} initial={data} />
+}
+
 function TitleDetailPage() {
   const { titleId } = useParams()
   const load = useMemo(
@@ -176,6 +318,7 @@ function TitleDetailPage() {
       {loading && <LoadingSpinner label="Loading title..." />}
       {error && <ErrorAlert message={error} />}
       {data && <TitleDetails title={data} />}
+      {data && <RatingBox key={data.id} titleId={data.id} />}
       {data && <TitleTabs key={data.id} titleId={data.id} />}
     </>
   )
