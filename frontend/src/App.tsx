@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router'
 import AccountLayout from './components/AccountLayout'
 import AppNavbar from './components/AppNavbar'
 import ProtectedRoute from './components/ProtectedRoute'
+import SessionCheck from './components/SessionCheck'
 import { AuthProvider } from './context/AuthContext'
 import AccountEditPage from './pages/AccountEditPage'
 import AccountPage from './pages/AccountPage'
@@ -24,6 +25,7 @@ import WordsPage from './pages/WordsPage'
 function App() {
   return (
     <AuthProvider>
+      <SessionCheck />
       <AppNavbar />
       <Container as="main" className="app-main">
         <Routes>
