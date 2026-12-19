@@ -42,7 +42,6 @@ function AppNavbar() {
           <Nav className="me-auto">
             <NavLink to="/titles" className="nav-link">Titles</NavLink>
             <NavLink to="/people" className="nav-link">People</NavLink>
-            <NavLink to="/genres" className="nav-link">Genres</NavLink>
             <NavLink to="/words" className="nav-link">Words</NavLink>
           </Nav>
 
