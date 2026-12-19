@@ -10,6 +10,7 @@ import type { PersonSummary } from '../domain/person'
 import { usePagedResource } from '../hooks/usePagedResource'
 import { parsePage } from '../services/paging'
 import { searchPeople } from '../services/personService'
+import PersonPortrait  from '../components/PersonPortrait'
 
 type PeopleSearchFormProps = {
   initialSearch: string
@@ -103,11 +104,10 @@ function PeoplePage() {
             {data.items.map((person) => (
               <Card className="person-result-card h-100" key={person.id}>
                 <Card.Body className="d-flex flex-column">
-                  <div className="person-initial" aria-hidden="true">
-                    {person.name.trim().charAt(0).toUpperCase()}
+                  <div className="person-result-photo">
+                    <PersonPortrait personId={person.id} personName={person.name} />
                   </div>
                   <Card.Title className="mt-3">{person.name}</Card.Title>
-                  <Card.Text className="text-secondary small">{person.id}</Card.Text>
                   <Link className="stretched-link mt-auto" to={`/people/${person.id}`}>
                     View profile <span aria-hidden="true">→</span>
                   </Link>

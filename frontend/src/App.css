@@ -299,6 +299,31 @@
   box-shadow: 0 8px 24px rgb(22 36 58 / 4%);
 }
 
+/* Small portrait on the cards of the people search */
+.person-result-photo {
+  width: 4.5rem;
+  height: 4.5rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #dce3ed;
+}
+
+.person-result-photo .person-portrait,
+.person-result-photo .person-portrait img,
+.person-result-photo .portrait-placeholder {
+  min-height: 0;
+}
+
+.person-result-photo .portrait-placeholder > span {
+  width: 100%;
+  height: 100%;
+  font-size: 1.6rem;
+}
+
+.person-result-photo .portrait-placeholder small {
+  display: none;
+}
+
 .person-result-card .card-body {
   position: relative;
   padding: 1.2rem;
@@ -602,9 +627,9 @@
     min-height: 300px;
   }
 
-  .person-portrait,
-  .person-portrait img,
-  .portrait-placeholder {
+  .person-profile-image .person-portrait,
+  .person-profile-image .person-portrait img,
+  .person-profile-image .portrait-placeholder {
     min-height: 300px;
   }
 }

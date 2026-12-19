@@ -73,7 +73,6 @@ function PersonContent({ person }: { person: Person }) {
             <Card.Body className="person-profile-body">
               <p className="eyebrow">Person profile</p>
               <h1>{person.name}</h1>
-              <p className="text-secondary">{person.id}</p>
               <p className="mb-3">
                 {person.birthYear !== null && `Born ${person.birthYear}`}
                 {person.deathYear !== null && ` - ${person.deathYear}`}
