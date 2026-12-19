@@ -106,7 +106,6 @@ function GenresPage() {
     <section className="page-section">
       <header className="page-heading genre-page-heading">
         <div>
-          <p className="eyebrow">Explore by mood</p>
           <h1>Genres</h1>
           <p className="text-secondary mb-0">
             Browse the catalogue and save the genres you love.

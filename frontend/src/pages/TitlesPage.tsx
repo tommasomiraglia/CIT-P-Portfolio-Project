@@ -210,15 +210,24 @@ function TitlesPage() {
 
   return (
     <>
-      <h1 className="mb-4">
-        {search !== ''
-          ? `Titles matching "${search}"`
-          : words !== ''
-            ? `Titles containing "${words}"`
-            : hasFields
-              ? 'Advanced search results'
-              : 'Titles'}
-      </h1>
+      <header className="page-heading title-page-heading">
+        <div>
+          <h1>
+            {search !== ''
+              ? `Titles matching "${search}"`
+              : words !== ''
+                ? `Titles containing "${words}"`
+                : hasFields
+                  ? 'Advanced search results'
+                  : 'Titles'}
+          </h1>
+          <p className="text-secondary mb-0">
+            {search !== '' || words !== '' || hasFields
+              ? 'Filtered results from the catalogue.'
+              : 'Browse the catalogue and discover your next favourite title.'}
+          </p>
+        </div>
+      </header>
 
       <div className="d-flex gap-2 mb-3">
         <Button

@@ -74,7 +74,6 @@ function PeoplePage() {
     <section className="page-section">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">The people behind the stories</p>
           <h1>Find a person</h1>
           <p className="text-secondary mb-0">
             Search actors, directors, and other film professionals.

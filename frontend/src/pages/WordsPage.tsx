@@ -71,7 +71,6 @@ function WordsPage() {
     <section className="page-section">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">Follow the themes</p>
           <h1>Explore words</h1>
           <p className="text-secondary mb-0">
             Find words that often appear in titles alongside your keywords.
