@@ -81,7 +81,8 @@ describe('people search history', () => {
     const user = await users.create();
     await searchPeople(`name=${NAME}&pageSize=5`).set('Authorization', user.authorization);
     await searchPeople(`name=${NAME}&pageSize=5&page=2`).set('Authorization', user.authorization);
-    expect(await historyOf(user.id)).toEqual([NAME]);
+    // Saved with "name:" in front, so the history knows it was a people search
+    expect(await historyOf(user.id)).toEqual([`name:${NAME}`]);
   });
 
   test('saves nothing for an anonymous search', async () => {

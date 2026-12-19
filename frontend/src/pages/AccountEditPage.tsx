@@ -4,13 +4,14 @@ import { Button, Card, Form } from 'react-bootstrap'
 import { Link, useNavigate } from 'react-router'
 import ErrorAlert from '../components/ErrorAlert'
 import LoadingSpinner from '../components/LoadingSpinner'
-import { useAuth } from '../context/useAuth'
+import { useAuth, useRequiredUser } from '../context/useAuth'
 import type { User } from '../domain/user'
 import { deleteUser, getUser, updateUser } from '../services/userService'
 
 function AccountEditPage() {
   const navigate = useNavigate()
-  const { user, updateAuthUser, signOut } = useAuth()
+  const user = useRequiredUser()
+  const { updateAuthUser, signOut } = useAuth()
   const [profile, setProfile] = useState<User | null>(null)
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
@@ -20,7 +21,6 @@ function AccountEditPage() {
   const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
-    if (!user) return
     const controller = new AbortController()
 
     getUser(user.id, controller.signal)
@@ -37,17 +37,6 @@ function AccountEditPage() {
 
     return () => controller.abort()
   }, [user])
-
-  if (!user) {
-    return (
-      <Card className="account-card">
-        <Card.Body>
-          <h1>Log in to edit your account</h1>
-          <Link className="btn btn-primary" to="/login">Log in</Link>
-        </Card.Body>
-      </Card>
-    )
-  }
 
   const accountUser = user
 
@@ -92,11 +81,9 @@ function AccountEditPage() {
   }
 
   return (
-    <section className="page-section">
-      <p className="eyebrow">Account settings</p>
-      <h1>Edit account</h1>
-      <Card className="account-card mt-4">
+    <Card className="account-panel">
         <Card.Body>
+          <h2 className="account-panel-title">Edit profile</h2>
           {error && <ErrorAlert message={error} />}
           {!profile && !error && <LoadingSpinner label="Loading account details..." />}
           {profile && (
@@ -115,7 +102,7 @@ function AccountEditPage() {
                   />
                 </Form.Group>
                 <Form.Group className="mb-3" controlId="account-email">
-                  <Form.Label>Email</Form.Label>
+                  <Form.Label>E-mail</Form.Label>
                   <Form.Control
                     type="email"
                     autoComplete="email"
@@ -138,10 +125,10 @@ function AccountEditPage() {
                   <Form.Text>Leave blank to remove your phone number.</Form.Text>
                 </Form.Group>
                 <div className="d-flex flex-wrap gap-2">
-                  <Button type="submit" disabled={submitting || deleting}>
+                  <Button type="submit" variant="dark" disabled={submitting || deleting}>
                     {submitting ? 'Saving...' : 'Save changes'}
                   </Button>
-                  <Link className="btn btn-outline-secondary" to="/account">Cancel</Link>
+                  <Link className="btn btn-outline-dark" to="/account">Cancel</Link>
                 </div>
               </Form>
 
@@ -162,8 +149,7 @@ function AccountEditPage() {
             </>
           )}
         </Card.Body>
-      </Card>
-    </section>
+    </Card>
   )
 }
 

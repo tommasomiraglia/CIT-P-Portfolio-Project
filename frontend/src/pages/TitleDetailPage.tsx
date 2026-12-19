@@ -14,6 +14,7 @@ import Pagination from '../components/Pagination'
 import type { Rating } from '../domain/rating'
 import { useAuth } from '../context/useAuth'
 import { deleteRating, getMyRating, saveRating } from '../services/ratingService'
+import BookmarkButton from '../components/BookmarkButton'
 type TitleDetailsProps = {
   title: Title
 }
@@ -60,6 +61,7 @@ function TitleDetails({ title }: TitleDetailsProps) {
         </p>
         {title.rating ? <p><strong className="fs-3">{title.rating.average}</strong> / 10 ({title.rating.votes} votes)</p> : <p className="text-secondary">Not rated yet</p>}
         {title.plot && <p>{title.plot}</p>}
+        <BookmarkButton kind="titles" id={title.id} />
       </Col>
     </Row>
   )
@@ -318,8 +320,8 @@ function TitleDetailPage() {
       {loading && <LoadingSpinner label="Loading title..." />}
       {error && <ErrorAlert message={error} />}
       {data && <TitleDetails title={data} />}
-      {data && <RatingBox key={data.id} titleId={data.id} />}
-      {data && <TitleTabs key={data.id} titleId={data.id} />}
+      {data && <RatingBox key={`rating-${data.id}`} titleId={data.id} />}
+      {data && <TitleTabs key={`tabs-${data.id}`} titleId={data.id} />}
     </>
   )
 }
