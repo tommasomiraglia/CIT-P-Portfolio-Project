@@ -52,6 +52,7 @@ describe('GET /api/users/:userId/search-history', () => {
           url: expect.stringMatching(new RegExp(`^/api/users/${user.id}/search-history/\\d+$`)),
           id: expect.stringMatching(/^\d+$/),
           searchText: 'The Twilight Zone',
+          searchUrl: '/api/titles?search=The+Twilight+Zone',
           time: expect.stringMatching(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/),
         },
       ],
@@ -71,6 +72,34 @@ describe('GET /api/users/:userId/search-history', () => {
     ]);
     expect(secondPage.body.next).toBeNull();
     expect(secondPage.body.prev).toBe(`${historyPath(user)}?pageSize=1&page=1`);
+  });
+
+  test('each entry links to the search that runs it again, people searches included', async () => {
+    const user = await users.create();
+    await searchTitles(user, 'hanks');
+    await request(app)
+      .get('/api/people?name=hanks&pageSize=1')
+      .set('Authorization', user.authorization);
+    await request(app)
+      .get('/api/titles?title=batman&characters=joker&pageSize=1')
+      .set('Authorization', user.authorization);
+
+    const res = await listHistory(user);
+    const entries = res.body.items.map((item: { searchText: string; searchUrl: string }) => [
+      item.searchText,
+      item.searchUrl,
+    ]);
+    // Newest first. The title search and the people search for the same word no longer look alike.
+    expect(entries).toEqual([
+      ['title:batman characters:joker', '/api/titles?title=batman&characters=joker'],
+      ['name:hanks', '/api/people?name=hanks'],
+      ['hanks', '/api/titles?search=hanks'],
+    ]);
+
+    // Each searchUrl is a working request of the API
+    for (const [, searchUrl] of entries) {
+      expect((await request(app).get(searchUrl)).status, searchUrl).toBe(200);
+    }
   });
 
   test('answers an empty page for a user who never searched', async () => {

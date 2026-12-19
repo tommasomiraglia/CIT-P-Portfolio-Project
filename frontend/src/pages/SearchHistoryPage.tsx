@@ -12,8 +12,12 @@ import {
   clearSearchHistory,
   deleteSearchHistoryEntry,
   listSearchHistory,
-  searchAgainPath,
 } from '../services/searchHistoryService'
+
+// The API gives "/api/people?name=hanks"; the page lives at "/people?name=hanks"
+function pagePath(apiUrl: string): string {
+  return apiUrl.replace(/^\/api/, '')
+}
 
 // "17 Dec 2026, 14:30", in the user's own time zone and language
 const timeFormat = new Intl.DateTimeFormat(undefined, {
@@ -113,7 +117,7 @@ function SearchHistoryPage() {
                   className="d-flex justify-content-between align-items-center gap-3"
                 >
                   <div className="history-entry">
-                    <Link to={searchAgainPath(entry.searchText)}>{entry.searchText}</Link>
+                    <Link to={pagePath(entry.searchUrl)}>{entry.searchText}</Link>
                     <time className="text-secondary small" dateTime={entry.time}>
                       {timeFormat.format(new Date(entry.time))}
                     </time>

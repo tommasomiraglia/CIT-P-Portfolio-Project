@@ -32,14 +32,16 @@ export async function getPerson(nconst: string): Promise<PersonDto> {
   return toPersonDto(person, professions, knownFor);
 }
 
-// Same rules as searchTitles: a logged-in search is saved to history on page 1 only
+// Same rules as searchTitles: a logged-in search is saved to history on page 1 only.
+// It is saved as "name:hanks", so the history can tell it from a title search for
+// "hanks" and link it back to the people search (search-history.mapper.ts).
 export async function searchPeople(
   query: string,
   pageRequest: PageRequest,
   userId?: number,
 ): Promise<PageSlice<PersonSummaryDto>> {
   if (userId !== undefined && pageRequest.page === 1) {
-    await saveSearch(userId, query);
+    await saveSearch(userId, `name:${query}`);
   }
   const rows = await searchPeopleByName(pool, query, pageRequest);
   return takePage(rows, pageRequest, toPersonSummaryDto);

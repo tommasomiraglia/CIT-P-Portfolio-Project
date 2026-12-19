@@ -13,5 +13,7 @@ export interface SearchHistoryDto {
   url: string;
   id: string;
   searchText: string;
+  // The search to run again, for example "/api/people?name=hanks"
+  searchUrl: string;
   time: string;
 }
