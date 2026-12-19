@@ -148,7 +148,6 @@ function PersonContent({ person }: { person: Person }) {
                     >
                       <span>
                         <strong>{coPlayer.name}</strong>
-                        <span className="d-block text-secondary small">{coPlayer.id}</span>
                       </span>
                       <Badge bg="light" text="dark">
                         {coPlayer.sharedTitles} shared{' '}
