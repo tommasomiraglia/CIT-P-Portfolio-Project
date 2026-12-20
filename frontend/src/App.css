@@ -851,3 +851,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Register: the country calling-code picker in front of the phone number */
+.country-code-toggle {
+  min-width: 6.5rem;
+}
+
+.country-code-menu {
+  max-height: 18rem;
+  overflow-y: auto;
+  width: min(20rem, 90vw);
+}

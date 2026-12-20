@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Alert, Button, Card, Form } from 'react-bootstrap'
+import { Alert, Button, Card, Form, InputGroup } from 'react-bootstrap'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import CountryCodePicker from '../components/CountryCodePicker'
 import { useAuth } from '../context/useAuth'
 import { login, register } from '../services/authService'
+import { buildPhoneNumber, DEFAULT_COUNTRY } from '../services/phoneNumber'
 import { returnPath } from '../services/returnPath'
 
 // Figma frame "07-register". The rules are the API's (docs/api-design.md 4.5); the
@@ -15,6 +17,10 @@ function RegisterPage() {
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  // Optional: the country of the calling code, and the number typed after it
+  const [phoneCountry, setPhoneCountry] = useState(DEFAULT_COUNTRY)
+  const [phone, setPhone] = useState('')
+  const [phoneError, setPhoneError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -26,10 +32,16 @@ function RegisterPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    // Checked before anything is sent, so a mistyped number never creates the account
+    const phoneNumber = buildPhoneNumber(phoneCountry, phone)
+    if (!phoneNumber.ok) {
+      setPhoneError(phoneNumber.error)
+      return
+    }
     setSubmitting(true)
     setError(null)
     try {
-      await register(username.trim(), email.trim(), password)
+      await register(username.trim(), email.trim(), password, phoneNumber.value)
       // Registration answers with the user but no token, so log in right away
       const result = await login(username.trim(), password)
       signIn(result.token, { id: result.user.id, username: result.user.username })
@@ -83,6 +95,36 @@ function RegisterPage() {
                 onChange={(event) => setPassword(event.target.value)}
               />
               <Form.Text>8 to 128 characters</Form.Text>
+            </Form.Group>
+            <Form.Group className="mb-3" controlId="register-phone">
+              <Form.Label>
+                Phone number <span className="text-secondary fw-normal">(optional)</span>
+              </Form.Label>
+              <InputGroup hasValidation>
+                <CountryCodePicker
+                  value={phoneCountry}
+                  onChange={(iso) => {
+                    setPhoneCountry(iso)
+                    setPhoneError(null)
+                  }}
+                  disabled={submitting}
+                />
+                <Form.Control
+                  type="tel"
+                  autoComplete="tel-national"
+                  inputMode="tel"
+                  maxLength={30}
+                  placeholder="12 34 56 78"
+                  value={phone}
+                  isInvalid={phoneError !== null}
+                  onChange={(event) => {
+                    setPhone(event.target.value)
+                    setPhoneError(null)
+                  }}
+                />
+                <Form.Control.Feedback type="invalid">{phoneError}</Form.Control.Feedback>
+              </InputGroup>
+              <Form.Text>Pick your country code, or type the full number starting with +.</Form.Text>
             </Form.Group>
             {error && <Alert variant="danger">{error}</Alert>}
             <Button type="submit" variant="dark" disabled={submitting}>
