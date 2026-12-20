@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react'
 import { useMemo, useState } from 'react'
-import { Badge, Button, Col, Form, Image, ListGroup, Row } from 'react-bootstrap'
+import { Badge, Button, Col, Form, ListGroup, Row } from 'react-bootstrap'
 import { useParams, Link } from 'react-router'
 import ErrorAlert from '../components/ErrorAlert'
 import LoadingSpinner from '../components/LoadingSpinner'
@@ -15,6 +15,7 @@ import type { Rating } from '../domain/rating'
 import { useAuth } from '../context/useAuth'
 import { deleteRating, getMyRating, saveRating } from '../services/ratingService'
 import BookmarkButton from '../components/BookmarkButton'
+import TitlePoster from '../components/TitlePoster'
 type TitleDetailsProps = {
   title: Title
 }
@@ -38,14 +39,7 @@ function TitleDetails({ title }: TitleDetailsProps) {
   return (
     <Row className="g-4">
       <Col md={3}>
-        {title.posterUrl ? (
-          <Image src={title.posterUrl} alt={`Poster for ${title.title}`} fluid rounded />
-        ) : <div
-          className="bg-secondary-subtle border rounded d-flex align-items-center justify-content-center text-secondary"
-          style={{ aspectRatio: '2 / 3' }}
-        >
-          No poster
-        </div>}
+        <TitlePoster url={title.posterUrl} title={title.title} />
       </Col>
 
       <Col md={9}>
