@@ -17,9 +17,10 @@ export function register(
   username: string,
   email: string,
   password: string,
+  phoneNumber: string | null = null,
 ): Promise<User> {
   return apiRequest<User>('/api/users', {
     method: 'POST',
-    body: { username, email, password, phoneNumber: null },
+    body: { username, email, password, phoneNumber },
   })
 }
